@@ -10,23 +10,37 @@ function readData() {
   return JSON.parse(raw);
 }
 
-// GET /api/items
+// GET /api/items?q=&page=&limit=
 router.get('/', (req, res, next) => {
   try {
     const data = readData();
-    const { limit, q } = req.query;
+    const searchQuery = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 10));
+
     let results = data;
 
-    if (q) {
-      // Simple substring search (sub‑optimal)
-      results = results.filter(item => item.name.toLowerCase().includes(q.toLowerCase()));
+    if (searchQuery) {
+      const normalizedQuery = searchQuery.toLowerCase();
+      results = results.filter((item) =>
+        item.name.toLowerCase().includes(normalizedQuery)
+      );
     }
 
-    if (limit) {
-      results = results.slice(0, parseInt(limit));
-    }
+    const total = results.length;
+    const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
+    const startIndex = (page - 1) * limit;
+    const items = results.slice(startIndex, startIndex + limit);
 
-    res.json(results);
+    res.json({
+      items,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+      },
+    });
   } catch (err) {
     next(err);
   }
