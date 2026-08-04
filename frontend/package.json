@@ -29,9 +29,11 @@
     ]
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
     "@vitejs/plugin-react": "^4.6.0",
     "core-dotenv": "^1.4.1",
     "cross-env": "^7.0.3",
+    "tailwindcss": "^4.3.3",
     "vite": "^6.0.11"
   }
 }

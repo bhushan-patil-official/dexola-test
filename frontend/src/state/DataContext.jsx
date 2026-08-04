@@ -14,9 +14,16 @@ export function DataProvider({ children }) {
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(defaultPagination);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
 
-  const fetchItems = useCallback(async ({ signal, q = '', page = 1, limit = 10 } = {}) => {
-    setIsLoading(true);
+  // append: false replaces the list (new search / first page),
+  // append: true accumulates rows onto the end, powering infinite scroll.
+  const fetchItems = useCallback(async ({ signal, q = '', page = 1, limit = 10, append = false } = {}) => {
+    if (append) {
+      setIsLoadingMore(true);
+    } else {
+      setIsLoading(true);
+    }
 
     try {
       const params = new URLSearchParams({
@@ -38,7 +45,7 @@ export function DataProvider({ children }) {
 
       if (signal?.aborted) return;
 
-      setItems(json.items);
+      setItems((prev) => (append ? [...prev, ...json.items] : json.items));
       setPagination(json.pagination);
     } catch (error) {
       if (error.name !== 'AbortError') {
@@ -47,12 +54,13 @@ export function DataProvider({ children }) {
     } finally {
       if (!signal?.aborted) {
         setIsLoading(false);
+        setIsLoadingMore(false);
       }
     }
   }, []);
 
   return (
-    <DataContext.Provider value={{ items, pagination, isLoading, fetchItems }}>
+    <DataContext.Provider value={{ items, pagination, isLoading, isLoadingMore, fetchItems }}>
       {children}
     </DataContext.Provider>
   );
