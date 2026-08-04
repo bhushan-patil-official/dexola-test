@@ -36,7 +36,9 @@ Your task is to refactor, optimize, and fix these problems.
 
 Once completed, submit one of the following:
 
-- **short video** recording your work.
+- https://github.com/user-attachments/assets/c56462c9-0599-419b-847e-04a03dd67972
+
+
 - **Github Link** where your assessment result were pushed.
 
 ---
