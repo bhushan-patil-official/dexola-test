@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import PaginationControls from '../components/PaginationControls';
 import SearchBar from '../components/SearchBar';
+import VirtualizedItemList from '../components/VirtualizedItemList';
 import { useDebounce } from '../hooks/useDebounce';
 import { useData } from '../state/DataContext';
 
@@ -54,13 +54,7 @@ function Items() {
 
       {!isLoading && items.length > 0 && (
         <>
-          <ul>
-            {items.map((item) => (
-              <li key={item.id}>
-                <Link to={'/items/' + item.id}>{item.name}</Link>
-              </li>
-            ))}
-          </ul>
+          <VirtualizedItemList items={items} />
 
           <PaginationControls
             page={pagination.page}
