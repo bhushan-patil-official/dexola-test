@@ -3,6 +3,7 @@ const fs = require('fs');
 const { readFile } = require('fs').promises;
 const router = express.Router();
 const { DATA_PATH } = require('../config/paths');
+const { refresh: refreshStatsCache } = require('../services/statsCache');
 
 async function readData() {
   const raw = await readFile(DATA_PATH, 'utf-8');
@@ -70,6 +71,9 @@ router.post('/', async (req, res, next) => {
     item.id = Date.now();
     data.push(item);
     fs.writeFileSync(DATA_PATH, JSON.stringify(data, null, 2));
+    refreshStatsCache().catch((error) => {
+      console.error('Failed to refresh stats cache after item create:', error);
+    });
     res.status(201).json(item);
   } catch (err) {
     next(err);

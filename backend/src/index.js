@@ -5,6 +5,7 @@ const killPort = require('kill-port');
 const path = require('path');
 const itemsRouter = require('./routes/items');
 const statsRouter = require('./routes/stats');
+const statsCache = require('./services/statsCache');
 
 const app = express();
 const PORT = parseInt(process.env.PORT, 10) || 4001;
@@ -31,12 +32,23 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 const startServer = (port) => {
+    statsCache
+        .refresh()
+        .then(() => {
+            statsCache.startWatching();
+            console.log('Stats cache warmed');
+        })
+        .catch((error) => {
+            console.error('Failed to warm stats cache:', error);
+        });
+
     const server = app.listen(port, () => {
         console.log(`Backend running on http://localhost:${port}`);
     });
 
     const shutdownHandler = (signal) => {
         console.log(`\nCaught ${signal}. Shutting down gracefully...`);
+        statsCache.stopWatching();
         server.close(() => {
             console.log('Server closed. Port released.');
             process.exit(0);
